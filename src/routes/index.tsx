@@ -4,6 +4,11 @@ import {
   ArrowRight,
   Bell,
   ChevronDown,
+  Clover,
+  Coins,
+  Gem,
+  RefreshCw,
+  Sparkles,
   CreditCard,
   Gift,
   Info,
@@ -52,14 +57,14 @@ const NAV = [
 ];
 
 const REWARDS = [
-  { icon: "🪙", title: "10 VEs", chance: "29%" },
-  { icon: "💎", title: "2 Gems", chance: "8%" },
-  { icon: "🪙", title: "30 VEs", chance: "5%" },
-  { icon: "🔄", title: "Free Spin", chance: "12%" },
-  { icon: "🎫", title: "₹2 RS", note: "(Gift Card)", chance: "10%" },
-  { icon: "🎫", title: "₹5 RS", note: "(Gift Card)", chance: "8%" },
-  { icon: "🔷", title: "10 XP", chance: "10%" },
-  { icon: "🍀", title: "Loose", note: "Better Luck Next Time", chance: "8%" },
+  { icon: Coins, title: "10 VEs", chance: "29%" },
+  { icon: Gem, title: "2 Gems", chance: "8%" },
+  { icon: Coins, title: "30 VEs", chance: "5%" },
+  { icon: RefreshCw, title: "Free Spin", chance: "12%" },
+  { icon: CreditCard, title: "₹2 RS", note: "(Gift Card)", chance: "10%" },
+  { icon: CreditCard, title: "₹5 RS", note: "(Gift Card)", chance: "8%" },
+  { icon: Sparkles, title: "10 XP", chance: "10%" },
+  { icon: Clover, title: "Loose", note: "Better Luck Next Time", chance: "8%" },
 ];
 
 const STEPS = [
@@ -185,7 +190,7 @@ function SpinAndWin() {
         {/* Hero */}
         <section className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
           <div className="order-2 flex flex-col gap-4 lg:order-1">
-            <div className="panel hidden rounded-2xl lg:block lg:h-64" aria-hidden />
+            <div className="panel hidden rounded-2xl lg:block lg:h-72" aria-hidden />
             <div className="panel rounded-2xl p-5">
               <div className="flex items-center gap-4">
                 <Ticket className="h-10 w-10 shrink-0 text-gold" />
@@ -212,7 +217,7 @@ function SpinAndWin() {
             <SpinWheel spinsLeft={spins} onSpinStart={() => setSpins((s) => Math.max(0, s - 1))} />
           </div>
 
-          <div className="panel order-3 hidden rounded-2xl lg:block lg:h-[32rem]" aria-hidden />
+          <div className="panel order-3 hidden rounded-2xl lg:block lg:h-[34rem]" aria-hidden />
         </section>
 
         {/* Possible rewards */}
@@ -234,7 +239,7 @@ function SpinAndWin() {
                 key={r.title + r.chance}
                 className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface/60 p-4 text-center transition-colors hover:border-gold/50"
               >
-                <span className="text-3xl">{r.icon}</span>
+                <r.icon className="h-8 w-8 text-gold" />
                 <p className="text-sm font-bold">{r.title}</p>
                 {r.note && (
                   <p className="text-[0.65rem] leading-tight text-muted-foreground">{r.note}</p>
