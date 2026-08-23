@@ -99,12 +99,12 @@ export function SpinWheel({
             {SEGMENTS.map(({ label, sub, icon: Icon }, i) => (
               <div
                 key={label + i}
-                className="absolute left-1/2 top-1/2 h-0 w-0"
-                style={{ transform: `rotate(${i * SEG}deg) translateY(-33%)` }}
+                className="pointer-events-none absolute inset-0"
+                style={{ transform: `rotate(${i * SEG}deg)` }}
               >
                 <div
-                  className="flex w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 text-center sm:w-28"
-                  style={{ transform: `translate(-50%, -50%) rotate(${-i * SEG}deg)` }}
+                  className="absolute left-1/2 top-[5%] flex w-20 flex-col items-center gap-1 text-center sm:w-28"
+                  style={{ transform: `translateX(-50%) rotate(${-i * SEG}deg)` }}
                 >
                   <Icon
                     className={`h-4 w-4 sm:h-6 sm:w-6 ${
@@ -112,7 +112,7 @@ export function SpinWheel({
                     }`}
                   />
                   <span
-                    className={`text-[0.72rem] font-extrabold leading-tight sm:text-base ${
+                    className={`text-[0.7rem] font-extrabold leading-tight sm:text-base ${
                       i % 2 === 0 ? "text-background" : "text-foreground"
                     }`}
                   >
@@ -120,7 +120,7 @@ export function SpinWheel({
                   </span>
                   {sub && (
                     <span
-                      className={`text-[0.55rem] leading-tight sm:text-[0.7rem] ${
+                      className={`text-[0.5rem] leading-tight sm:text-[0.7rem] ${
                         i % 2 === 0 ? "text-background/70" : "text-muted-foreground"
                       }`}
                     >
