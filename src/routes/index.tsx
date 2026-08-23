@@ -188,9 +188,8 @@ function SpinAndWin() {
         <h1 className="sr-only">VELOOP Rewards Spin &amp; Win</h1>
 
         {/* Hero */}
-        <section className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
+        <section className="grid items-center gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
           <div className="order-2 flex flex-col gap-4 lg:order-1">
-            <div className="panel hidden rounded-2xl lg:block lg:h-72" aria-hidden />
             <div className="panel rounded-2xl p-5">
               <div className="flex items-center gap-4">
                 <Ticket className="h-10 w-10 shrink-0 text-gold" />
@@ -217,14 +216,13 @@ function SpinAndWin() {
             <SpinWheel spinsLeft={spins} onSpinStart={() => setSpins((s) => Math.max(0, s - 1))} />
           </div>
 
-          <div className="panel order-3 hidden rounded-2xl lg:block lg:h-[34rem]" aria-hidden />
         </section>
 
         {/* Possible rewards */}
         <section className="panel rounded-2xl p-5 sm:p-7">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
             <div className="min-w-0">
-              <h2 className="truncate text-lg font-black tracking-wide sm:text-xl">
+              <h2 className="text-base font-black tracking-wide sm:text-xl">
                 POSSIBLE REWARDS
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">Exciting rewards you can win</p>
