@@ -59,13 +59,14 @@ const REWARDS: {
   chance: string;
 }[] = [
   { kind: "ve", title: "10 VEs", chance: "29%" },
-  { kind: "gem", title: "2 Gems", chance: "8%" },
+  { kind: "gem", title: "2 Gems", chance: "9%" },
   { kind: "ve", title: "30 VEs", chance: "5%" },
   { kind: "spin", title: "Free Spin", chance: "12%" },
-  { kind: "gift", title: "₹2 RS", note: "(Gift Card)", chance: "10%" },
-  { kind: "gift", title: "₹5 RS", note: "(Gift Card)", chance: "8%" },
-  { kind: "xp", title: "10 XP", chance: "10%" },
-  { kind: "loose", title: "Loose", note: "Better Luck Next Time", chance: "8%" },
+  { kind: "gift", title: "Gift Card ₹2", chance: "0.001%" },
+  { kind: "gift", title: "Gift Card ₹5", chance: "0.0001%" },
+  { kind: "xp", title: "10 XP", chance: "22%" },
+  { kind: "xp", title: "30 XP", chance: "10%" },
+  { kind: "loose", title: "Lose", chance: "12.9989%" },
 ];
 
 const STEPS = [
@@ -227,15 +228,14 @@ function SpinAndWin() {
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
             <div className="min-w-0">
               <h2 className="text-base font-black tracking-wide sm:text-xl">
-                POSSIBLE REWARDS
+                Rewards Probabilities:
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">Exciting rewards you can win</p>
             </div>
             <button className="flex shrink-0 items-center gap-2 rounded-lg border border-gold/50 px-3 py-2 text-xs font-semibold text-gold transition-colors hover:bg-gold/10 sm:px-4 sm:text-sm">
               View All Rewards <ArrowRight className="h-4 w-4" />
             </button>
           </div>
-          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
+          <ul className="mt-6 grid grid-cols-3 gap-3 md:grid-cols-4 xl:grid-cols-9">
             {REWARDS.map((r) => (
               <li
                 key={r.title + r.chance}

@@ -7,7 +7,7 @@ export type Segment = {
   kind: RewardKind;
 };
 
-/** 8 segments, index 0 sits at the top and runs clockwise. */
+/** 9 segments, index 0 sits at the top and runs clockwise. */
 export const SEGMENTS: Segment[] = [
   { label: "10", sub: "VEs", kind: "ve" },
   { label: "2", sub: "Gems", kind: "gem" },
@@ -15,8 +15,9 @@ export const SEGMENTS: Segment[] = [
   { label: "1", sub: "Spin", kind: "spin" },
   { label: "₹2 RS", sub: "(Gift Card)", kind: "gift" },
   { label: "₹5 RS", sub: "(Gift Card)", kind: "gift" },
+  { label: "10", sub: "XP", kind: "xp" },
   { label: "30", sub: "XP", kind: "xp" },
-  { label: "Loose", sub: "Better Luck Next Time", kind: "loose" },
+  { label: "Lose", sub: "Better Luck Next Time", kind: "loose" },
 ];
 
 const SEG = 360 / SEGMENTS.length;
