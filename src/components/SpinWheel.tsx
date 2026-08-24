@@ -33,7 +33,7 @@ export function SpinWheel({
 
   const wheelBackground = useMemo(() => {
     const stops = SEGMENTS.map((_, i) => {
-      const color = i % 2 === 0 ? "oklch(0.95 0.005 250)" : "oklch(0.19 0.045 265)";
+      const color = i % 2 === 0 ? "oklch(0.19 0.045 265)" : "oklch(0.95 0.005 250)";
       return `${color} ${i * SEG}deg ${(i + 1) * SEG}deg`;
     }).join(", ");
     return `conic-gradient(from ${-SEG / 2}deg, ${stops})`;
@@ -100,7 +100,7 @@ export function SpinWheel({
                   <RewardBadge kind={kind} size={26} />
                   <span
                     className={`text-[0.7rem] font-extrabold leading-tight sm:text-base ${
-                      i % 2 === 0 ? "text-[oklch(0.16_0.04_265)]" : "text-foreground"
+                      i % 2 === 0 ? "text-foreground" : "text-[oklch(0.16_0.04_265)]"
                     }`}
                   >
                     {label}
@@ -109,8 +109,8 @@ export function SpinWheel({
                     <span
                       className={`text-[0.5rem] leading-tight sm:text-[0.7rem] ${
                         i % 2 === 0
-                          ? "text-[oklch(0.16_0.04_265)]/70"
-                          : "text-muted-foreground"
+                          ? "text-muted-foreground"
+                          : "text-[oklch(0.16_0.04_265)]/70"
                       }`}
                     >
                       {sub}
