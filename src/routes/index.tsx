@@ -4,11 +4,6 @@ import {
   ArrowRight,
   Bell,
   ChevronDown,
-  Clover,
-  Coins,
-  Gem,
-  RefreshCw,
-  Sparkles,
   CreditCard,
   Gift,
   Info,
@@ -25,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { SpinWheel } from "@/components/SpinWheel";
+import { RewardBadge, type RewardKind } from "@/components/RewardBadge";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -56,15 +52,20 @@ const NAV = [
   { label: "Transactions", icon: Receipt },
 ];
 
-const REWARDS = [
-  { icon: Coins, title: "10 VEs", chance: "29%" },
-  { icon: Gem, title: "2 Gems", chance: "8%" },
-  { icon: Coins, title: "30 VEs", chance: "5%" },
-  { icon: RefreshCw, title: "Free Spin", chance: "12%" },
-  { icon: CreditCard, title: "₹2 RS", note: "(Gift Card)", chance: "10%" },
-  { icon: CreditCard, title: "₹5 RS", note: "(Gift Card)", chance: "8%" },
-  { icon: Sparkles, title: "10 XP", chance: "10%" },
-  { icon: Clover, title: "Loose", note: "Better Luck Next Time", chance: "8%" },
+const REWARDS: {
+  kind: RewardKind;
+  title: string;
+  note?: string;
+  chance: string;
+}[] = [
+  { kind: "ve", title: "10 VEs", chance: "29%" },
+  { kind: "gem", title: "2 Gems", chance: "8%" },
+  { kind: "ve", title: "30 VEs", chance: "5%" },
+  { kind: "spin", title: "Free Spin", chance: "12%" },
+  { kind: "gift", title: "₹2 RS", note: "(Gift Card)", chance: "10%" },
+  { kind: "gift", title: "₹5 RS", note: "(Gift Card)", chance: "8%" },
+  { kind: "xp", title: "10 XP", chance: "10%" },
+  { kind: "loose", title: "Loose", note: "Better Luck Next Time", chance: "8%" },
 ];
 
 const STEPS = [
@@ -123,7 +124,7 @@ function SpinAndWin() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-[oklch(0.14_0.035_265)]/70 backdrop-blur-xl">
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-6">
             <a href="/" className="flex min-w-0 shrink-0 items-center gap-2">
@@ -188,9 +189,10 @@ function SpinAndWin() {
         <h1 className="sr-only">VELOOP Rewards Spin &amp; Win</h1>
 
         {/* Hero */}
-        <section className="grid items-center gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+        <section className="grid items-center gap-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,15rem)]">
           <div className="order-2 flex flex-col gap-4 lg:order-1">
-            <div className="panel rounded-2xl p-5">
+            <div className="glass hidden rounded-2xl lg:block lg:h-72" aria-hidden />
+            <div className="glass rounded-2xl p-5">
               <div className="flex items-center gap-4">
                 <Ticket className="h-10 w-10 shrink-0 text-gold" />
                 <div className="min-w-0">
@@ -216,10 +218,12 @@ function SpinAndWin() {
             <SpinWheel spinsLeft={spins} onSpinStart={() => setSpins((s) => Math.max(0, s - 1))} />
           </div>
 
+          <div className="glass order-3 hidden rounded-2xl lg:block lg:h-[34rem]" aria-hidden />
+
         </section>
 
         {/* Possible rewards */}
-        <section className="panel rounded-2xl p-5 sm:p-7">
+        <section className="glass rounded-2xl p-5 sm:p-7">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
             <div className="min-w-0">
               <h2 className="text-base font-black tracking-wide sm:text-xl">
@@ -235,9 +239,9 @@ function SpinAndWin() {
             {REWARDS.map((r) => (
               <li
                 key={r.title + r.chance}
-                className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface/60 p-4 text-center transition-colors hover:border-gold/50"
+                className="glass flex flex-col items-center gap-2 rounded-xl p-4 text-center transition-colors hover:border-gold/40"
               >
-                <r.icon className="h-8 w-8 text-gold" />
+                <RewardBadge kind={r.kind} size={44} />
                 <p className="text-sm font-bold">{r.title}</p>
                 {r.note && (
                   <p className="text-[0.65rem] leading-tight text-muted-foreground">{r.note}</p>
@@ -253,7 +257,7 @@ function SpinAndWin() {
 
         {/* How it works + earn more */}
         <section className="grid gap-6 lg:grid-cols-2">
-          <div className="panel rounded-2xl p-5 sm:p-7">
+          <div className="glass rounded-2xl p-5 sm:p-7">
             <h2 className="text-lg font-black tracking-wide">HOW IT WORKS</h2>
             <span className="mt-2 block h-0.5 w-10 rounded-full bg-gold" />
             <ol className="mt-6 space-y-5">
@@ -272,16 +276,16 @@ function SpinAndWin() {
             </ol>
           </div>
 
-          <div className="panel rounded-2xl p-5 sm:p-7">
+          <div className="glass rounded-2xl p-5 sm:p-7">
             <h2 className="text-lg font-black tracking-wide">HOW TO GET MORE SPINS</h2>
             <span className="mt-2 block h-0.5 w-10 rounded-full bg-gold" />
             <ul className="mt-6 space-y-4">
               {EARN.map(({ icon: Icon, title, body, gain, cta }) => (
                 <li
                   key={title}
-                  className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl border border-border bg-surface/60 p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]"
+                  className="glass grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]"
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-secondary">
+                  <span className="glass-gold grid h-10 w-10 shrink-0 place-items-center rounded-lg">
                     <Icon className="h-5 w-5 text-gold" />
                   </span>
                   <div className="min-w-0">
@@ -289,7 +293,7 @@ function SpinAndWin() {
                     <p className="text-sm text-muted-foreground">{body}</p>
                   </div>
                   <span className="text-sm font-semibold text-success">{gain}</span>
-                  <button className="rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-gold/60 hover:text-gold">
+                  <button className="glass rounded-lg px-4 py-2 text-sm font-medium transition-colors hover:border-gold/60 hover:text-gold">
                     {cta}
                   </button>
                 </li>
@@ -302,7 +306,7 @@ function SpinAndWin() {
         </section>
 
         {/* Out of spins */}
-        <section className="panel grid grid-cols-1 items-center gap-6 overflow-hidden rounded-2xl p-6 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)]">
+        <section className="glass grid grid-cols-1 items-center gap-6 overflow-hidden rounded-2xl bg-[linear-gradient(110deg,oklch(0.22_0.06_265),oklch(0.26_0.1_262))] p-6 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)]">
           <div className="relative mx-auto grid h-28 w-28 shrink-0 place-items-center rounded-2xl bg-info/15">
             <Ticket className="h-14 w-14 text-info" />
             <span className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-info">
@@ -314,7 +318,7 @@ function SpinAndWin() {
             <p className="mt-1 text-sm text-muted-foreground">
               Complete eligible activities to unlock more opportunities.
             </p>
-            <button className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border bg-surface-2 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-gold/60 hover:text-gold">
+            <button className="glass mt-4 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors hover:border-gold/60 hover:text-gold">
               Earn More Spins <ArrowRight className="h-4 w-4" />
             </button>
           </div>
