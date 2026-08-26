@@ -1,36 +1,57 @@
-import { useMemo, useState } from "react";
-import { RewardBadge, type RewardKind } from "@/components/RewardBadge";
-
-export type Segment = {
-  label: string;
-  sub?: string;
-  kind: RewardKind;
-};
+import { useMemo, useRef, useState } from "react";
+import { RewardBadge } from "@/components/RewardBadge";
 
 /** 9 segments, index 0 sits at the top and runs clockwise. */
-export const SEGMENTS: Segment[] = [
-  { label: "10", sub: "VEs", kind: "ve" },
-  { label: "2", sub: "Gems", kind: "gem" },
-  { label: "30", sub: "VEs", kind: "ve" },
-  { label: "1", sub: "Spin", kind: "spin" },
-  { label: "₹2 RS", sub: "(Gift Card)", kind: "gift" },
-  { label: "₹5 RS", sub: "(Gift Card)", kind: "gift" },
-  { label: "10", sub: "XP", kind: "xp" },
-  { label: "30", sub: "XP", kind: "xp" },
-  { label: "Lose", sub: "Better Luck Next Time", kind: "loose" },
+export const SEGMENTS = [
+  { label: "10", sub: "VEs", kind: "ve", title: "10 VEs", chance: 29, reward: { ves: 10 } },
+  { label: "2", sub: "Gems", kind: "gem", title: "2 Gems", chance: 9, reward: { gems: 2 } },
+  { label: "30", sub: "VEs", kind: "ve", title: "30 VEs", chance: 5, reward: { ves: 30 } },
+  { label: "1", sub: "Spin", kind: "spin", title: "Free Spin", chance: 12, reward: { spins: 1 } },
+  {
+    label: "₹2 RS",
+    sub: "(Gift Card)",
+    kind: "gift",
+    title: "Gift Card ₹2",
+    chance: 0.001,
+    reward: {},
+  },
+  {
+    label: "₹5 RS",
+    sub: "(Gift Card)",
+    kind: "gift",
+    title: "Gift Card ₹5",
+    chance: 0.0001,
+    reward: {},
+  },
+  { label: "10", sub: "XP", kind: "xp", title: "10 XP", chance: 22, reward: { xp: 10 } },
+  { label: "30", sub: "XP", kind: "xp", title: "30 XP", chance: 10, reward: { xp: 30 } },
+  {
+    label: "Lose",
+    sub: "Better Luck Next Time",
+    kind: "loose",
+    title: "Lose",
+    chance: 12.9989,
+    reward: {},
+  },
 ];
 
 const SEG = 360 / SEGMENTS.length;
+const SPIN_MS = 4200;
 
-export function SpinWheel({
-  spinsLeft,
-  onSpinStart,
-}: {
-  spinsLeft: number;
-  onSpinStart: () => void;
-}) {
+function pickWeightedIndex() {
+  const total = SEGMENTS.reduce((sum, s) => sum + s.chance, 0);
+  let roll = Math.random() * total;
+  for (let i = 0; i < SEGMENTS.length; i += 1) {
+    roll -= SEGMENTS[i].chance;
+    if (roll <= 0) return i;
+  }
+  return SEGMENTS.length - 1;
+}
+
+export function SpinWheel({ spinsLeft, onSpinStart, onResult }) {
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
+  const timer = useRef(null);
 
   const wheelBackground = useMemo(() => {
     const stops = SEGMENTS.map((_, i) => {
@@ -43,11 +64,19 @@ export function SpinWheel({
   const spin = () => {
     if (spinning || spinsLeft <= 0) return;
     setSpinning(true);
-    onSpinStart();
-    const target = Math.floor(Math.random() * SEGMENTS.length);
-    const next = rotation - (rotation % 360) + 360 * 5 + (360 - target * SEG);
+    onSpinStart?.();
+
+    const target = pickWeightedIndex();
+    // land the winning segment under the top pointer, with a small random offset
+    const jitter = (Math.random() - 0.5) * (SEG * 0.6);
+    const next = rotation - (rotation % 360) + 360 * 5 + (360 - target * SEG) + jitter;
     setRotation(next);
-    window.setTimeout(() => setSpinning(false), 4200);
+
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      setSpinning(false);
+      onResult?.(SEGMENTS[target]);
+    }, SPIN_MS);
   };
 
   return (
@@ -131,7 +160,9 @@ export function SpinWheel({
               aria-label="Spin the wheel"
               className="coin-badge pointer-events-auto grid aspect-square w-[34%] place-items-center rounded-full border-[3px] border-gold-soft/80 text-center text-xs font-black uppercase leading-tight tracking-wide transition-transform hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 sm:text-xl"
             >
-              {spinsLeft <= 0 ? (
+              {spinning ? (
+                <span>Spinning…</span>
+              ) : spinsLeft <= 0 ? (
                 <span>No Spins</span>
               ) : (
                 <span>

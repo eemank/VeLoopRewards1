@@ -12,6 +12,7 @@ import {
   PlusCircle,
   Receipt,
   Share2,
+  Sparkles,
   Target,
   Ticket,
   TrendingUp,
@@ -19,8 +20,8 @@ import {
   Disc3,
   X,
 } from "lucide-react";
-import { SpinWheel } from "@/components/SpinWheel";
-import { RewardBadge, type RewardKind } from "@/components/RewardBadge";
+import { SpinWheel, SEGMENTS } from "@/components/SpinWheel";
+import { RewardBadge } from "@/components/RewardBadge";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -52,22 +53,11 @@ const NAV = [
   { label: "Transactions", icon: Receipt },
 ];
 
-const REWARDS: {
-  kind: RewardKind;
-  title: string;
-  note?: string;
-  chance: string;
-}[] = [
-  { kind: "ve", title: "10 VEs", chance: "29%" },
-  { kind: "gem", title: "2 Gems", chance: "9%" },
-  { kind: "ve", title: "30 VEs", chance: "5%" },
-  { kind: "spin", title: "Free Spin", chance: "12%" },
-  { kind: "gift", title: "Gift Card ₹2", chance: "0.001%" },
-  { kind: "gift", title: "Gift Card ₹5", chance: "0.0001%" },
-  { kind: "xp", title: "10 XP", chance: "22%" },
-  { kind: "xp", title: "30 XP", chance: "10%" },
-  { kind: "loose", title: "Lose", chance: "12.9989%" },
-];
+const REWARDS = SEGMENTS.map((s) => ({
+  kind: s.kind,
+  title: s.title,
+  chance: `${s.chance}%`,
+}));
 
 const STEPS = [
   {
@@ -98,30 +88,61 @@ const STEPS = [
 
 const EARN = [
   {
+    id: "checkin",
     icon: CalendarCheck,
     title: "Daily Check-in",
     body: "Check-in daily to earn 1 spin",
     gain: "+1 Spin",
     cta: "Check-in",
+    spins: 1,
+    once: true,
   },
   {
+    id: "share",
     icon: Share2,
     title: "Share VELOOP",
     body: "Share VELOOP with your friends",
     gain: "+1 Spin",
     cta: "Share",
+    spins: 1,
+    once: true,
   },
   {
+    id: "transact",
     icon: CreditCard,
     title: "Make a Transaction",
     body: "Make any transaction to earn spins",
     gain: "+2 Spins",
     cta: "Transact",
+    spins: 2,
+    once: false,
   },
 ];
 
 function SpinAndWin() {
   const [spins, setSpins] = useState(3);
+  const [balances, setBalances] = useState({ ves: 0, gems: 0, xp: 0 });
+  const [result, setResult] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [claimed, setClaimed] = useState([]);
+
+  const handleResult = (segment) => {
+    const r = segment.reward || {};
+    setBalances((b) => ({
+      ves: b.ves + (r.ves || 0),
+      gems: b.gems + (r.gems || 0),
+      xp: b.xp + (r.xp || 0),
+    }));
+    if (r.spins) setSpins((s) => s + r.spins);
+    setResult(segment);
+    setHistory((h) => [{ title: segment.title, at: Date.now() }, ...h].slice(0, 5));
+  };
+
+  const earn = (item) => {
+    if (item.once && claimed.includes(item.id)) return;
+    setSpins((s) => s + item.spins);
+    if (item.once) setClaimed((c) => [...c, item.id]);
+  };
 
   return (
     <div className="min-h-screen">
@@ -192,7 +213,26 @@ function SpinAndWin() {
         {/* Hero */}
         <section className="grid items-center gap-6 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,15rem)]">
           <div className="order-2 flex flex-col gap-4 lg:order-1">
-            <div className="glass hidden rounded-2xl lg:block lg:h-72" aria-hidden />
+            <div className="glass rounded-2xl p-5">
+              <p className="text-[0.7rem] font-semibold tracking-widest text-muted-foreground">
+                YOUR BALANCE
+              </p>
+              <ul className="mt-4 space-y-3">
+                {[
+                  { kind: "ve", label: "VEs", value: balances.ves },
+                  { kind: "gem", label: "Gems", value: balances.gems },
+                  { kind: "xp", label: "XP", value: balances.xp },
+                ].map((b) => (
+                  <li key={b.label} className="flex items-center gap-3">
+                    <RewardBadge kind={b.kind} size={30} />
+                    <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+                      {b.label}
+                    </span>
+                    <span className="text-lg font-black">{b.value}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <div className="glass rounded-2xl p-5">
               <div className="flex items-center gap-4">
                 <Ticket className="h-10 w-10 shrink-0 text-gold" />
@@ -216,11 +256,40 @@ function SpinAndWin() {
           </div>
 
           <div className="order-1 lg:order-2">
-            <SpinWheel spinsLeft={spins} onSpinStart={() => setSpins((s) => Math.max(0, s - 1))} />
+            <SpinWheel
+              spinsLeft={spins}
+              onSpinStart={() => setSpins((s) => Math.max(0, s - 1))}
+              onResult={handleResult}
+            />
           </div>
 
-          <div className="glass order-3 hidden rounded-2xl lg:block lg:h-[34rem]" aria-hidden />
-
+          <div className="glass order-3 rounded-2xl p-5 lg:min-h-[34rem]">
+            <p className="text-[0.7rem] font-semibold tracking-widest text-muted-foreground">
+              RECENT SPINS
+            </p>
+            {history.length === 0 ? (
+              <p className="mt-4 text-sm text-muted-foreground">
+                No spins yet — give the wheel a turn.
+              </p>
+            ) : (
+              <ul className="mt-4 space-y-2">
+                {history.map((h) => (
+                  <li
+                    key={h.at}
+                    className="glass flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm"
+                  >
+                    <span className="truncate font-semibold">{h.title}</span>
+                    <span className="shrink-0 text-[0.7rem] text-muted-foreground">
+                      {new Date(h.at).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
 
         {/* Possible rewards */}
@@ -243,9 +312,6 @@ function SpinAndWin() {
               >
                 <RewardBadge kind={r.kind} size={44} />
                 <p className="text-sm font-bold">{r.title}</p>
-                {r.note && (
-                  <p className="text-[0.65rem] leading-tight text-muted-foreground">{r.note}</p>
-                )}
                 <p className="mt-auto text-[0.7rem] text-muted-foreground">
                   <span className="font-semibold text-foreground">{r.chance}</span>{" "}
                   <span className="text-gold">Chance</span>
@@ -280,24 +346,32 @@ function SpinAndWin() {
             <h2 className="text-lg font-black tracking-wide">HOW TO GET MORE SPINS</h2>
             <span className="mt-2 block h-0.5 w-10 rounded-full bg-gold" />
             <ul className="mt-6 space-y-4">
-              {EARN.map(({ icon: Icon, title, body, gain, cta }) => (
-                <li
-                  key={title}
-                  className="glass grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]"
-                >
-                  <span className="glass-gold grid h-10 w-10 shrink-0 place-items-center rounded-lg">
-                    <Icon className="h-5 w-5 text-gold" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate font-bold">{title}</p>
-                    <p className="text-sm text-muted-foreground">{body}</p>
-                  </div>
-                  <span className="text-sm font-semibold text-success">{gain}</span>
-                  <button className="glass rounded-lg px-4 py-2 text-sm font-medium transition-colors hover:border-gold/60 hover:text-gold">
-                    {cta}
-                  </button>
-                </li>
-              ))}
+              {EARN.map((item) => {
+                const Icon = item.icon;
+                const done = item.once && claimed.includes(item.id);
+                return (
+                  <li
+                    key={item.title}
+                    className="glass grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]"
+                  >
+                    <span className="glass-gold grid h-10 w-10 shrink-0 place-items-center rounded-lg">
+                      <Icon className="h-5 w-5 text-gold" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-bold">{item.title}</p>
+                      <p className="text-sm text-muted-foreground">{item.body}</p>
+                    </div>
+                    <span className="text-sm font-semibold text-success">{item.gain}</span>
+                    <button
+                      onClick={() => earn(item)}
+                      disabled={done}
+                      className="glass rounded-lg px-4 py-2 text-sm font-medium transition-colors hover:border-gold/60 hover:text-gold disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {done ? "Claimed" : item.cta}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
             <button className="mx-auto mt-6 flex items-center gap-2 text-sm font-semibold text-info hover:underline">
               View All Activities <ArrowRight className="h-4 w-4" />
@@ -329,6 +403,52 @@ function SpinAndWin() {
         <Lock className="h-3.5 w-3.5 shrink-0" />
         VELOOP Rewards is a secure and trusted platform. Your data is safe with us.
       </footer>
+
+      {/* Result dialog */}
+      {result && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-[oklch(0.08_0.02_265)]/80 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setResult(null)}
+        >
+          <div
+            className="glass w-full max-w-sm rounded-2xl p-7 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setResult(null)}
+              aria-label="Close"
+              className="ml-auto flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <div className="grid place-items-center gap-4">
+              <RewardBadge kind={result.kind} size={72} />
+              <h2 className="text-2xl font-black">
+                {result.kind === "loose" ? "Better Luck Next Time!" : "Congratulations!"}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {result.kind === "loose"
+                  ? "This spin didn't land a reward. Try again!"
+                  : "You won"}
+              </p>
+              {result.kind !== "loose" && (
+                <p className="flex items-center gap-2 text-xl font-black text-gold">
+                  <Sparkles className="h-5 w-5" />
+                  {result.title}
+                </p>
+              )}
+              <button
+                onClick={() => setResult(null)}
+                className="gold-surface mt-2 w-full rounded-lg px-5 py-2.5 text-sm font-bold"
+              >
+                {spins > 0 ? "Spin Again" : "Close"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

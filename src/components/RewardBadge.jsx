@@ -1,9 +1,7 @@
 import { Clover, CreditCard, Gem, RefreshCw } from "lucide-react";
 
-export type RewardKind = "ve" | "gem" | "xp" | "spin" | "gift" | "loose";
-
 /** Circular medallion badges matching the VELOOP reward iconography. */
-export function RewardBadge({ kind, size = 40 }: { kind: RewardKind; size?: number }) {
+export function RewardBadge({ kind, size = 40 }) {
   const box = { width: size, height: size };
   const icon = Math.round(size * 0.5);
 
@@ -30,7 +28,10 @@ export function RewardBadge({ kind, size = 40 }: { kind: RewardKind; size?: numb
   if (kind === "gem") {
     return (
       <span className="grid shrink-0 place-items-center" style={box}>
-        <Gem style={{ width: icon * 1.5, height: icon * 1.5 }} className="text-[oklch(0.68_0.18_258)]" />
+        <Gem
+          style={{ width: icon * 1.5, height: icon * 1.5 }}
+          className="text-[oklch(0.68_0.18_258)]"
+        />
       </span>
     );
   }
