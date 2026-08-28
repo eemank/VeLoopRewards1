@@ -48,7 +48,7 @@
 
 :root {
   --radius: 0.875rem;
-  --background: oklch(0.16 0.035 265);
+  --background: #161827;
   --foreground: oklch(0.97 0.005 250);
   --surface: oklch(0.21 0.038 265);
   --surface-2: oklch(0.25 0.042 265);
