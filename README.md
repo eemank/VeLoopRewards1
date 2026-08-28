@@ -33,13 +33,9 @@ weighted spin wheel, and a polished reward-reveal flow.
 
 ## Installation
 
-Requires Node.js 20+ (or Bun).
+Requires Node.js 20+ .
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm install
-```
+
 
 ## Development Commands
 
